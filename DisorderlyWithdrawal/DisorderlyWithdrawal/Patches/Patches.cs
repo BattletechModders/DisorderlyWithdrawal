@@ -12,7 +12,7 @@ namespace DisorderlyWithdrawal.Patches
     {
         public static void Postfix(CombatHUDRetreatEscMenu __instance)
         {
-            Mod.Log.Trace?.Write($"CHUDREM:INIT - entered");
+            Mod.Log.Trace?.Log($"CHUDREM:INIT - entered");
 
             ModState.HUD = __instance.HUD;
             ModState.Combat = __instance.Combat; 
@@ -20,7 +20,7 @@ namespace DisorderlyWithdrawal.Patches
             ModState.RetreatButton = __instance.RetreatButton;
             if (__instance.RetreatButton.gameObject.activeSelf)
             {
-                Mod.Log.Info?.Write(" We are in not a priority contract or skirmish, enabling withdrawal.");
+                Mod.Log.Info?.Log(" We are in not a priority contract or skirmish, enabling withdrawal.");
                 ModState.WithdrawIsAvailable = true;
 
                 Transform textT = __instance.RetreatButton.gameObject.transform.Find("Text");
@@ -31,14 +31,14 @@ namespace DisorderlyWithdrawal.Patches
                 }
                 else
                 {
-                    Mod.Log.Error?.Write("Failed to find text component, cannot proceed! Disabling withdrawal logic.");
+                    Mod.Log.Error?.Log("Failed to find text component, cannot proceed! Disabling withdrawal logic.");
                     ModState.WithdrawIsAvailable = false;
                 }
 
             }
             else
             {
-                Mod.Log.Info?.Write(" We are in a priority contract or skirmish, preventing withdrawal.");
+                Mod.Log.Info?.Log(" We are in a priority contract or skirmish, preventing withdrawal.");
                 ModState.WithdrawIsAvailable = true;
 
             }
@@ -56,14 +56,14 @@ namespace DisorderlyWithdrawal.Patches
                 CombatGameState cgs = __instance.Combat;
                 CombatHUD chud = __instance.HUD;
 
-                Mod.Log.Trace?.Write($"CHUDREM:ORBP entered");
+                Mod.Log.Trace?.Log($"CHUDREM:ORBP entered");
 
-                Mod.Log.Debug?.Write($"  RetreatButton pressed -> withdrawStarted:{ModState.WithdrawStarted} " +
+                Mod.Log.Debug?.Log($"  RetreatButton pressed -> withdrawStarted:{ModState.WithdrawStarted} " +
                     $"CurrentRound:{cgs.TurnDirector.CurrentRound} CanWithdrawOn:{ModState.CanWithdrawOnRound} CanApproachOn:{ModState.CanApproachOnRound}");
 
                 if (ModState.WithdrawStarted && ModState.CanWithdrawOnRound == cgs.TurnDirector.CurrentRound)
                 {
-                    Mod.Log.Debug?.Write($"Checking for combat damage and active enemies");
+                    Mod.Log.Debug?.Log($"Checking for combat damage and active enemies");
                     ModState.CombatDamage = Helper.CalculateCombatDamage();
                     if (ModState.CombatDamage > 0 && cgs.TurnDirector.DoAnyUnitsHaveContactWithEnemy)
                     {
@@ -81,7 +81,7 @@ namespace DisorderlyWithdrawal.Patches
                     }
                     else
                     {
-                        Mod.Log.Info?.Write($" Immediate withdraw due to no enemies");
+                        Mod.Log.Info?.Log($" Immediate withdraw due to no enemies");
                         OnImmediateWithdraw(__instance.IsGoodFaithEffort());
                         __runOriginal = false;
                         return;
@@ -91,7 +91,7 @@ namespace DisorderlyWithdrawal.Patches
 
             public static void OnImmediateWithdraw(bool isGoodFaith)
             {
-                Mod.Log.Trace?.Write($"CHUDREM:ORBP:OnImmediateWithdraw - {isGoodFaith}");
+                Mod.Log.Trace?.Log($"CHUDREM:ORBP:OnImmediateWithdraw - {isGoodFaith}");
                 CombatGameState Combat = UnityGameInstance.BattleTechGame.Combat;
                 MissionRetreatMessage message = new MissionRetreatMessage(isGoodFaith);
                 Combat.MessageCenter.PublishMessage(message);
@@ -109,19 +109,19 @@ namespace DisorderlyWithdrawal.Patches
                 CombatGameState cgs = __instance.Combat;
                 CombatHUD chud = __instance.HUD;
 
-                Mod.Log.Trace?.Write("CHUDREM:ORC entered");
+                Mod.Log.Trace?.Log("CHUDREM:ORC entered");
 
                 if (cgs == null || cgs.ActiveContract.ContractTypeValue.IsSkirmish) return;
 
                 int roundsToWait = Helper.RoundsToWaitByAerospace();
-                Mod.Log.Info?.Write($"Player must wait:{roundsToWait} rounds for pickup.");
+                Mod.Log.Info?.Log($"Player must wait:{roundsToWait} rounds for pickup.");
 
                 if (roundsToWait > 0)
                 {
                     ModState.WithdrawStarted = true;
                     ModState.CanWithdrawOnRound = cgs.TurnDirector.CurrentRound + roundsToWait;
                     ModState.CanApproachOnRound = ModState.CanWithdrawOnRound + Helper.RoundsToWaitByAerospace(); ;
-                    Mod.Log.Info?.Write($" Withdraw triggered on round {cgs.TurnDirector.CurrentRound}. canWithdrawOn:{ModState.CanWithdrawOnRound}  canApproachOn: {ModState.CanApproachOnRound}");
+                    Mod.Log.Info?.Log($" Withdraw triggered on round {cgs.TurnDirector.CurrentRound}. canWithdrawOn:{ModState.CanWithdrawOnRound}  canApproachOn: {ModState.CanApproachOnRound}");
 
                     ModState.RetreatButton = __instance.RetreatButton;
                     ModState.HUD = chud;
@@ -148,7 +148,7 @@ namespace DisorderlyWithdrawal.Patches
 
             public static void OnContinue()
             {
-                Mod.Log.Trace?.Write($"CHUDREM:ORC OnContinue");
+                Mod.Log.Trace?.Log($"CHUDREM:ORC OnContinue");
                 ModState.HUD.SelectionHandler.GenericPopup = null;
             }
         }
@@ -162,17 +162,17 @@ namespace DisorderlyWithdrawal.Patches
 
             public static void Postfix(CombatHUDRetreatEscMenu __instance)
             {
-                Mod.Log.Trace?.Write("CHUDREM:U entered");
+                Mod.Log.Trace?.Log("CHUDREM:U entered");
 
                 CombatGameState cgs = __instance.Combat;
 
                 try
                 {
-                    Mod.Log.Debug?.Write($" On ESCmenu update -> currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
+                    Mod.Log.Debug?.Log($" On ESCmenu update -> currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
                     if (cgs.TurnDirector.CurrentRound < ModState.CanWithdrawOnRound)
                     {
                         int withdrawIn = ModState.CanWithdrawOnRound - cgs.TurnDirector.CurrentRound;
-                        Mod.Log.Debug?.Write($" Turns to withdraw: {withdrawIn}  currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
+                        Mod.Log.Debug?.Log($" Turns to withdraw: {withdrawIn}  currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
 
                         __instance.RetreatButton.SetState(ButtonState.Disabled, false);
                         ModState.RetreatButtonText.fontSize = 24;
@@ -181,7 +181,7 @@ namespace DisorderlyWithdrawal.Patches
                     }
                     else if (cgs.TurnDirector.CurrentRound == ModState.CanWithdrawOnRound)
                     {
-                        Mod.Log.Debug?.Write($" Can withdraw on this turn. currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
+                        Mod.Log.Debug?.Log($" Can withdraw on this turn. currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
 
                         if (__instance.RetreatButton.BaseState != ButtonState.Enabled)
                         {
@@ -194,7 +194,7 @@ namespace DisorderlyWithdrawal.Patches
                     else if (ModState.CanApproachOnRound > cgs.TurnDirector.CurrentRound)
                     {
                         int readyIn = ModState.CanApproachOnRound - cgs.TurnDirector.CurrentRound;
-                        Mod.Log.Debug?.Write($" Turns to ready: {readyIn}  currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
+                        Mod.Log.Debug?.Log($" Turns to ready: {readyIn}  currentRound:{cgs.TurnDirector.CurrentRound} canWithdrawOn:{ModState.CanWithdrawOnRound} canApproachOn:{ModState.CanApproachOnRound}");
 
                         __instance.RetreatButton.SetState(ButtonState.Disabled, false);
                         ModState.RetreatButtonText.fontSize = 24;
@@ -204,8 +204,8 @@ namespace DisorderlyWithdrawal.Patches
                 }
                 catch (Exception e)
                 {
-                    Mod.Log.Error?.Write("Failed to perform update logic!");
-                    Mod.Log.Error?.Write(e);
+                    Mod.Log.Error?.Log("Failed to perform update logic!");
+                    Mod.Log.Error?.Log(e);
                 }
             }
         }
@@ -215,8 +215,8 @@ namespace DisorderlyWithdrawal.Patches
         {
             static void Postfix(TurnDirector __instance, int round)
             {
-                Mod.Log.Trace?.Write("TD:BNR entered");
-                Mod.Log.Debug?.Write($" OnNewRound -> withdrawStarted:{ModState.WithdrawStarted} canWithdrawOn:{ModState.CanWithdrawOnRound}");
+                Mod.Log.Trace?.Log("TD:BNR entered");
+                Mod.Log.Debug?.Log($" OnNewRound -> withdrawStarted:{ModState.WithdrawStarted} canWithdrawOn:{ModState.CanWithdrawOnRound}");
 
                 if (ModState.WithdrawStarted)
                 {
@@ -246,7 +246,7 @@ namespace DisorderlyWithdrawal.Patches
                     else
                     {
                         int roundsToWait = ModState.CanWithdrawOnRound - round;
-                        Mod.Log.Info?.Write($" -- Player must wait:{roundsToWait} rounds for pickup.");
+                        Mod.Log.Info?.Log($" -- Player must wait:{roundsToWait} rounds for pickup.");
                         ModState.RetreatButtonText.SetText($"In {roundsToWait} Rounds");
                     }
                 }
@@ -254,7 +254,7 @@ namespace DisorderlyWithdrawal.Patches
 
             public static void OnContinue()
             {
-                Mod.Log.Debug?.Write($"TD:BNR OnContinue");
+                Mod.Log.Debug?.Log($"TD:BNR OnContinue");
                 ModState.HUD.SelectionHandler.GenericPopup = null;
             }
         }
@@ -264,7 +264,7 @@ namespace DisorderlyWithdrawal.Patches
         {
             static void Postfix(TurnDirector __instance)
             {
-                Mod.Log.Debug?.Write("TD:OCGD entered");
+                Mod.Log.Debug?.Log("TD:OCGD entered");
 
                 ModState.Reset();
                 // DO NOT OVERWRITE CombatDamage!

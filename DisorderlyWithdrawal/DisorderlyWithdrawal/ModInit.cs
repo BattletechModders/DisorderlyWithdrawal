@@ -1,7 +1,9 @@
-﻿using IRBTModUtils.Logging;
+﻿using HBS.Logging;
+using ModTek.Public;
 using Newtonsoft.Json;
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 
 namespace DisorderlyWithdrawal
@@ -11,47 +13,35 @@ namespace DisorderlyWithdrawal
     {
 
         public const string HarmonyPackage = "us.frostraptor.DisorderlyWithdrawal";
-        public const string LogName = "disorderly_withdrawal";
 
-        public static DeferringLogger Log;
+        public static NullableLogger Log = NullableLogger.GetLogger("DisorderlyWithdrawal", NullableLogger.TraceLogLevel);
         public static string ModDir;
         public static ModConfig Config;
 
-        public static readonly Random Random = new Random();
+        public static readonly Random Random = new();
 
-        public static void Init(string modDirectory, string settingsJSON)
+        public static void Init(string modDirectory)
         {
             ModDir = modDirectory;
+            Log.Debug?.Log($"ModDir is:{modDirectory}");
+            Assembly asm = Assembly.GetExecutingAssembly();
+            FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
+            Log.Info?.Log($"Assembly version: {fvi.FileVersion}");
 
-            Exception settingsE = null;
             try
             {
-                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsJSON);
+                string settingsFile = Path.Combine(modDirectory, "settings.json");
+                using StreamReader reader = new(settingsFile);
+                string settingsText = reader.ReadToEnd();
+                Mod.Config = JsonConvert.DeserializeObject<ModConfig>(settingsText);
             }
             catch (Exception e)
             {
-                settingsE = e;
                 Mod.Config = new ModConfig();
+                Log.Warning?.Log($"Failed to read settings file!", e);
             }
-
-            Log = new DeferringLogger(modDirectory, LogName, Mod.Config.Debug, Mod.Config.Trace);
-
-            Assembly asm = Assembly.GetExecutingAssembly();
-            FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(asm.Location);
-            Log.Info?.Write($"Assembly version: {fvi.ProductVersion}");
-
-            Log.Debug?.Write($"ModDir is:{modDirectory}");
-            Log.Debug?.Write($"mod.json settings are:({settingsJSON})");
+            //Mod.Config.Init();
             Mod.Config.LogConfig();
-
-            if (settingsE != null)
-            {
-                Log.Info?.Write($"ERROR reading settings file! Error was: {settingsE}");
-            }
-            else
-            {
-                Log.Info?.Write($"INFO: No errors reading settings file.");
-            }
 
             Harmony.CreateAndPatchAll(Assembly.GetExecutingAssembly(), HarmonyPackage);
         }

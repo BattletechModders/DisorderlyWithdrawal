@@ -4,13 +4,6 @@ namespace DisorderlyWithdrawal
 
     public class ModConfig
     {
-
-        // If true, troubleshooting logging will be enabled
-        public bool Debug = false;
-
-        // If true, all logging will be enabled
-        public bool Trace = false;
-
         public int LeopardRepairCostPerDamage = 100;
 
         public int LightWingMonthlyCost = 50000;
@@ -36,13 +29,12 @@ namespace DisorderlyWithdrawal
 
         public void LogConfig()
         {
-            Mod.Log.Info?.Write("=== MOD CONFIG BEGIN ===");
-            Mod.Log.Info?.Write($"  DEBUG: {this.Debug}");
-            Mod.Log.Info?.Write($"  LeopardRepairCostPerDamage:{LeopardRepairCostPerDamage}");
-            Mod.Log.Info?.Write($"  Light Wing  - MonthlyCost:x{LightWingMonthlyCost} LeopardDamage:{LightWingLeopardDamage} MaxRounds:{LightWingMaxRounds} MinRounds:{LightWingMinRounds}");
-            Mod.Log.Info?.Write($"  Medium Wing - MonthlyCost:x{MediumWingMonthlyCost} LeopardDamage:{MediumWingLeopardDamage} MaxRounds:{MediumWingMaxRounds} MinRounds:{MediumWingMinRounds}");
-            Mod.Log.Info?.Write($"  Heavy Wing  - MonthlyCost:x{HeavyWingMonthlyCost} LeopardDamage:{HeavyWingLeopardDamage} MaxRounds:{HeavyWingMaxRounds} MinRounds:{HeavyWingMinRounds}");
-            Mod.Log.Info?.Write("=== MOD CONFIG END ===");
+            Mod.Log.Info?.Log("=== MOD CONFIG BEGIN ===");
+            Mod.Log.Info?.Log($"  LeopardRepairCostPerDamage:{LeopardRepairCostPerDamage}");
+            Mod.Log.Info?.Log($"  Light Wing  - MonthlyCost:x{LightWingMonthlyCost} LeopardDamage:{LightWingLeopardDamage} MaxRounds:{LightWingMaxRounds} MinRounds:{LightWingMinRounds}");
+            Mod.Log.Info?.Log($"  Medium Wing - MonthlyCost:x{MediumWingMonthlyCost} LeopardDamage:{MediumWingLeopardDamage} MaxRounds:{MediumWingMaxRounds} MinRounds:{MediumWingMinRounds}");
+            Mod.Log.Info?.Log($"  Heavy Wing  - MonthlyCost:x{HeavyWingMonthlyCost} LeopardDamage:{HeavyWingLeopardDamage} MaxRounds:{HeavyWingMaxRounds} MinRounds:{HeavyWingMinRounds}");
+            Mod.Log.Info?.Log("=== MOD CONFIG END ===");
         }
     }
 }

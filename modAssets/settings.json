@@ -1,0 +1,14 @@
+{
+  "LightWingMonthlyCost": 50000,
+  "MediumWingMonthlyCost": 75000,
+  "HeavyWingMonthlyCost": 100000,
+  "LeopardRepairCostPerDamage": 100,
+  "NoWingMaxRounds": 6,
+  "NoWingMinRounds": 4,
+  "LightWingMaxRounds": 4,
+  "LightWingMinRounds": 3,
+  "MediumWingMaxRounds": 3,
+  "MediumWingMinRounds": 2,
+  "HeavyWingMaxRounds": 2,
+  "HeavyWingMinRounds": 1
+}

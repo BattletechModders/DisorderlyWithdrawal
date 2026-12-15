@@ -17,7 +17,7 @@ namespace DisorderlyWithdrawal.Patches
     {
         public static void Postfix(SimGameState __instance, ref int __result, EconomyScale expenditureLevel, bool proRate)
         {
-            Mod.Log.Trace?.Write($"SGS:GE entered with {__result}");
+            Mod.Log.Trace?.Log($"SGS:GE entered with {__result}");
 
             Statistic aerospaceAssets = __instance.CompanyStats.GetStatistic("AerospaceAssets");
             int aerospaceSupport = aerospaceAssets != null ? aerospaceAssets.Value<int>() : 0;
@@ -26,18 +26,18 @@ namespace DisorderlyWithdrawal.Patches
             {
                 case 3:
                     __result = __result + Mod.Config.HeavyWingMonthlyCost;
-                    Mod.Log.Trace?.Write($"Charging player for a heavy wing, result = {__result}.");
+                    Mod.Log.Trace?.Log($"Charging player for a heavy wing, result = {__result}.");
                     break;
                 case 2:
                     __result = __result + Mod.Config.MediumWingMonthlyCost;
-                    Mod.Log.Trace?.Write($"Charging player for a medium wing, result = {__result}.");
+                    Mod.Log.Trace?.Log($"Charging player for a medium wing, result = {__result}.");
                     break;
                 case 1:
                     __result = __result + Mod.Config.LightWingMonthlyCost;
-                    Mod.Log.Trace?.Write($"Charging player for a light wing, result = {__result}.");
+                    Mod.Log.Trace?.Log($"Charging player for a light wing, result = {__result}.");
                     break;
                 default:
-                    Mod.Log.Trace?.Write($"Charging player for no aerospace, result = {__result}");
+                    Mod.Log.Trace?.Log($"Charging player for no aerospace, result = {__result}");
                     break;
             }
         }
@@ -58,7 +58,7 @@ namespace DisorderlyWithdrawal.Patches
 
             if (__instance == null || s1ExpensesList == null || s1ExpensesField == null || simGameState == null)
             {
-                Mod.Log.Debug?.Write($"SGCQSS:RD - skipping");
+                Mod.Log.Debug?.Log($"SGCQSS:RD - skipping");
                 return;
             }
 
@@ -71,11 +71,11 @@ namespace DisorderlyWithdrawal.Patches
 
             if (aerospaceSupport == 0)
             {
-                Mod.Log.Debug?.Write($"SGCQSS:RD - no aerospace support configured, skipping.");
+                Mod.Log.Debug?.Log($"SGCQSS:RD - no aerospace support configured, skipping.");
                 return;
             }
 
-            Mod.Log.Info?.Write($"SGCQSS:RD - entered. Parsing current keys.");
+            Mod.Log.Info?.Log($"SGCQSS:RD - entered. Parsing current keys.");
             List<KeyValuePair<string, int>> currentKeys = GetCurrentKeys(s1ExpensesList, sgs);
             int aerospaceCost = 0;
             switch (aerospaceSupport)
@@ -95,38 +95,38 @@ namespace DisorderlyWithdrawal.Patches
             }
             currentKeys.Sort(new ExpensesSorter());
 
-            Mod.Log.Info?.Write($"SGCQSS:RD - Clearing items");
+            Mod.Log.Info?.Log($"SGCQSS:RD - Clearing items");
             ClearListLineItems(s1ExpensesList, sgs);
 
-            Mod.Log.Info?.Write($"SGCQSS:RD - Adding listLineItems");
+            Mod.Log.Info?.Log($"SGCQSS:RD - Adding listLineItems");
             int totalCost = 0;
             try
             {
                 foreach (KeyValuePair<string, int> kvp in currentKeys)
                 {
-                    Mod.Log.Info?.Write($"SGCQSS:RD - Adding key:{kvp.Key} value:{kvp.Value}");
+                    Mod.Log.Info?.Log($"SGCQSS:RD - Adding key:{kvp.Key} value:{kvp.Value}");
                     totalCost += kvp.Value;
                     AddListLineItem(s1ExpensesList, sgs, kvp.Key, SimGameState.GetCBillString(kvp.Value));
                 }
             }
             catch (Exception e)
             {
-                Mod.Log.Info?.Write($"SGCQSS:RD - failed to add lineItemParts due to: {e.Message}");
+                Mod.Log.Info?.Log($"SGCQSS:RD - failed to add lineItemParts due to: {e.Message}");
             }
 
             // Update summary costs
             int newCosts = totalCost;
             string newCostsS = SimGameState.GetCBillString(newCosts);
-            Mod.Log.Debug?.Write($"SGCQSS:RD - total:{newCosts}");
+            Mod.Log.Debug?.Log($"SGCQSS:RD - total:{newCosts}");
 
             try
             {
                 s1ExpensesField.SetText(SimGameState.GetCBillString(newCosts));
-                Mod.Log.Debug?.Write($"SGCQSS:RD - updated ");
+                Mod.Log.Debug?.Log($"SGCQSS:RD - updated ");
             }
             catch (Exception e)
             {
-                Mod.Log.Info?.Write($"SGCQSS:RD - failed to update summary costs section due to: {e.Message}");
+                Mod.Log.Info?.Log($"SGCQSS:RD - failed to update summary costs section due to: {e.Message}");
             }
         }
 
@@ -143,18 +143,18 @@ namespace DisorderlyWithdrawal.Patches
                     Transform transform = (Transform)obj;
                     SGKeyValueView component = transform.gameObject.GetComponent<SGKeyValueView>();
 
-                    Mod.Log.Debug?.Write($"SGCQSS:RD - Reading key from component:{component.name}.");
+                    Mod.Log.Debug?.Log($"SGCQSS:RD - Reading key from component:{component.name}.");
                     TextMeshProUGUI keyText = component.Key;
                     string key = keyText.text;
-                    Mod.Log.Debug?.Write($"SGCQSS:RD - key found as: {key}");
+                    Mod.Log.Debug?.Log($"SGCQSS:RD - key found as: {key}");
 
                     TextMeshProUGUI valueText = component.Value;
                     string valueS = valueText.text;
                     string digits = Regex.Replace(valueS, @"[^\d]", "");
-                    Mod.Log.Debug?.Write($"SGCQSS:RD - rawValue:{valueS} digits:{digits}");
+                    Mod.Log.Debug?.Log($"SGCQSS:RD - rawValue:{valueS} digits:{digits}");
                     int value = Int32.Parse(digits);
 
-                    Mod.Log.Debug?.Write($"SGCQSS:RD - found existing pair: {key} / {value}");
+                    Mod.Log.Debug?.Log($"SGCQSS:RD - found existing pair: {key} / {value}");
                     KeyValuePair<string, int> kvp = new KeyValuePair<string, int>(key, value);
                     currentKeys.Add(kvp);
 
@@ -162,7 +162,7 @@ namespace DisorderlyWithdrawal.Patches
             }
             catch (Exception e)
             {
-                Mod.Log.Info?.Write($"Failed to get key-value pairs: {e.Message}");
+                Mod.Log.Info?.Log($"Failed to get key-value pairs: {e.Message}");
             }
 
             return currentKeys;
@@ -219,7 +219,7 @@ namespace DisorderlyWithdrawal.Patches
             int repairCost = (int)Math.Ceiling(ModState.CombatDamage) * Mod.Config.LeopardRepairCostPerDamage;
             if (repairCost != 0)
             {
-                Mod.Log.Debug?.Write($"AAR_COW:FIO adding repair cost objective:{repairCost}");
+                Mod.Log.Debug?.Log($"AAR_COW:FIO adding repair cost objective:{repairCost}");
                 string objectiveLabel = $"LEOPARD REPAIR COSTS: {SimGameState.GetCBillString(repairCost)}";
                 MissionObjectiveResult missionObjectiveResult = new MissionObjectiveResult(objectiveLabel, "7facf07a-626d-4a3b-a1ec-b29a35ff1ac0", false, true, ObjectiveStatus.Succeeded, false);
                 __instance.theContract.MissionObjectiveResultList.Add(missionObjectiveResult);
@@ -237,7 +237,7 @@ namespace DisorderlyWithdrawal.Patches
             int repairCost = (int)Math.Ceiling(ModState.CombatDamage) * Mod.Config.LeopardRepairCostPerDamage;
             if (repairCost != 0)
             {
-                Mod.Log.Debug?.Write($"C:CC adding repair costs:{repairCost}");
+                Mod.Log.Debug?.Log($"C:CC adding repair costs:{repairCost}");
                 int newMoneyResults = Mathf.FloorToInt(__instance.MoneyResults - repairCost);
                 __instance.MoneyResults = newMoneyResults;
             }
